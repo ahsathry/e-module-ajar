@@ -1,0 +1,260 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz (admin)</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="../js/auth.js"></script>
+    <style>
+        .quiz-container { max-width: 600px; margin: 2rem auto; background: #fff; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.12); padding: 2rem; }
+        .question { margin-bottom: 1.5rem; }
+        .score { font-size: 1.3rem; margin-top: 2rem; }
+        .grade { font-size: 1.5rem; font-weight: bold; margin-top: 1rem; }
+        .add-question { margin-top: 2rem; background: #f5f5f5; padding: 1rem; border-radius: 8px; }
+        .add-question input, .add-question textarea { width: 100%; margin-bottom: 0.5rem; }
+        .add-question button { background: #1a472a; color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 5px; }
+    </style>
+</head>
+<body class="with-nav">
+    <button class="nav-toggle" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+    <header>
+        <h1> Sejarah Kebudayaan Islam</h1>
+        <p>Mengenal Masa Keemasan Islam Melalui Kehidupan 4 Khalifah</p>
+    </header>
+
+    <nav>
+        <ul>
+            <li><a href="../index.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Home</a></li>
+            <li><a href="../materi.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Materi Guru</a></li>
+            <li><a href="../materi-siswa.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Materi Siswa</a></li>
+            <li><a href="Quiz.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Quiz</a></li>
+            <li><a href="QuizUser.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Student Quiz</a></li>
+<li><a href="../library.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Library</a></li>
+        </ul>
+    </nav>
+    <div class="nav-overlay" aria-hidden="true"></div>
+    <div class="container">
+        <div class="content-header">
+            <h1>Quiz (admin)</h1>
+            <p class="subtitle">Tambahkan soal dengan mengisi kolom di bawah ini</p>
+        </div>
+        <div class="section">
+                        <button id="add-quiz-btn" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1.2rem;margin-bottom:1.5rem;">Tambahkan Quiz</button>
+                        <div id="quiz-meta-form" style="display:none;margin-bottom:2rem;background:#f5f5f5;padding:1rem;border-radius:8px;">
+                            <h3>Buat Quiz Baru</h3>
+                            <label for="quiz-name" style="display:block;margin-bottom:0.2rem;">Nama Quiz</label>
+                            <input type="text" id="quiz-name" style="width:100%;margin-bottom:0.7rem;">
+                            <label for="quiz-theme" style="display:block;margin-bottom:0.2rem;">Tema</label>
+                            <input type="text" id="quiz-theme" style="width:100%;margin-bottom:0.7rem;">
+                            <label for="quiz-type" style="display:block;margin-bottom:0.2rem;">Tipe Quiz</label>
+                            <select id="quiz-type" style="width:100%;margin-bottom:0.7rem;">
+                                <option value="Pilihan Ganda">Pilihan Ganda</option>
+                                <option value="Isian">Isian</option>
+                            </select>
+                            <button id="submit-quiz-meta" style="background:#1a472a;color:#fff;border-radius:5px;padding:0.5rem 1.2rem;">Lanjut</button>
+                        </div>
+                        <div id="quiz-list-section" style="margin-bottom:2rem;"></div>
+                        <form id="quiz-form" style="display:none;"></form>
+                        <div class="score" id="score"></div>
+                        <div class="grade" id="grade"></div>
+                        <div class="add-question" style="display:none;">
+                            <h3>Tambah Pertanyaan Baru</h3>
+                            <label for="new-question" style="display:block;font-weight:500;margin-bottom:0.3rem;text-align:left;">Pertanyaan</label>
+                            <input type="text" id="new-question" placeholder="Pertanyaan" required style="height: 8rem;">
+                            <div id="option-fields">
+                                <input type="text" class="option-input" placeholder="Pilihan Jawaban" required>
+                                <input type="text" class="option-input" placeholder="Pilihan Jawaban" required>
+                                <button id="add-option-btn" type="button" style="margin-top:0.5rem;background:#218838;color:#fff;border-radius:5px;padding:0.4rem 1rem;">Tambahkan Opsi Jawaban</button>
+                            </div>
+                            <input type="text" id="new-answer" placeholder="Jawaban Benar" required>
+                            <button onclick="addQuestion()">Tambah</button>
+                            <button id="save-quiz-btn" type="button" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1.2rem;margin-left:1rem;">Simpan Quiz</button>
+                            <button id="cancel-edit-btn" type="button" style="background:#dc3545;color:#fff;border-radius:6px;padding:0.7rem 1.2rem;margin-left:1rem;">Batalkan</button>
+                            <p style="font-size:0.95rem;color:#666;margin-top:0.5rem;">Klik tombol <b>Tambahkan Opsi Jawaban</b> untuk menambah pilihan jawaban.</p>
+                        </div>
+        </div>
+    </div>
+
+    <footer>
+        <p> 2024 Sejarah Khulafaur Rasyidin - Dibuat untuk Tujuan Edukasi</p>
+    </footer>
+    <script>
+    // Cancel edit button
+    document.getElementById('cancel-edit-btn').onclick = function() {
+        document.querySelector('.add-question').style.display = 'none';
+        document.getElementById('quiz-form').style.display = 'none';
+        document.querySelector('.subtitle').textContent = 'Tambahkan soal dengan mengisi kolom di bawah ini';
+    };
+
+    // Quiz management
+    let quizzes = JSON.parse(localStorage.getItem('quizAdminAll') || '[]');
+    let quizMeta = null;
+    let quiz = [];
+    let editingQuizIdx = null;
+
+    function renderQuizList() {
+        const section = document.getElementById('quiz-list-section');
+        section.innerHTML = '';
+        if (quizzes.length === 0) {
+            section.innerHTML = '<p style="color:#666;">Belum ada quiz. Klik "Tambahkan Quiz" untuk membuat quiz baru.</p>';
+        } else {
+            quizzes.forEach((qz, idx) => {
+                const div = document.createElement('div');
+                div.style = 'background:#f5f5f5;padding:1rem;border-radius:8px;margin-bottom:1rem;';
+                div.innerHTML = `<b>${qz.meta.name}</b> | Tema: ${qz.meta.theme} | Tipe: ${qz.meta.type} <button style="margin-left:1rem;background:#1a472a;color:#fff;border-radius:5px;padding:0.3rem 1rem;" onclick="editQuiz(${idx})">Edit Quiz</button>`;
+                section.appendChild(div);
+            });
+        }
+    }
+
+    window.editQuiz = function(idx) {
+        quizMeta = quizzes[idx].meta;
+        quiz = quizzes[idx].questions.slice();
+        editingQuizIdx = idx;
+        document.querySelector('.add-question').style.display = 'block';
+        document.getElementById('quiz-form').style.display = 'block';
+        document.querySelector('.subtitle').textContent = `Quiz: ${quizMeta.name} | Tema: ${quizMeta.theme} | Tipe: ${quizMeta.type}`;
+        renderQuiz();
+    };
+
+    const addQuizBtn = document.getElementById('add-quiz-btn');
+    let quizFormOpen = false;
+    addQuizBtn.onclick = function() {
+        if (!quizFormOpen) {
+            document.getElementById('quiz-meta-form').style.display = 'block';
+            document.querySelector('.add-question').style.display = 'none';
+            document.getElementById('quiz-form').style.display = 'none';
+            addQuizBtn.textContent = 'Kembali';
+            quizFormOpen = true;
+        } else {
+            document.getElementById('quiz-meta-form').style.display = 'none';
+            document.querySelector('.add-question').style.display = 'none';
+            document.getElementById('quiz-form').style.display = 'none';
+            addQuizBtn.textContent = 'Tambahkan Quiz';
+            quizFormOpen = false;
+        }
+    };
+
+    document.getElementById('submit-quiz-meta').onclick = function(e) {
+        e.preventDefault();
+        const name = document.getElementById('quiz-name').value.trim();
+        const theme = document.getElementById('quiz-theme').value.trim();
+        const type = document.getElementById('quiz-type').value;
+        if (!name || !theme || !type) {
+            alert('Lengkapi semua data quiz!');
+            return;
+        }
+        quizMeta = { name, theme, type };
+        quiz = [];
+        editingQuizIdx = null;
+        document.getElementById('quiz-meta-form').style.display = 'none';
+        document.querySelector('.add-question').style.display = 'block';
+        document.getElementById('quiz-form').style.display = 'block';
+        document.querySelector('.subtitle').textContent = `Quiz: ${name} | Tema: ${theme} | Tipe: ${type}`;
+        renderQuiz();
+    };
+
+    function renderQuiz() {
+        const form = document.getElementById('quiz-form');
+        form.innerHTML = '';
+        if (quiz.length === 0) {
+            form.innerHTML = '<p style="text-align:center;color:#666;font-size:1.1rem;">Tambahkan soal dengan mengisi kolom di bawah ini</p>';
+        } else {
+            quiz.forEach((item, idx) => {
+                const qDiv = document.createElement('div');
+                qDiv.className = 'question';
+                qDiv.innerHTML = `<p>${idx+1}. ${item.q}</p>`;
+                item.options.forEach(opt => {
+                    const id = `q${idx}-opt-${opt}`;
+                    qDiv.innerHTML += `<label><input type=\"radio\" name=\"q${idx}\" value=\"${opt}\" required> ${opt}</label><br>`;
+                });
+                form.appendChild(qDiv);
+            });
+            form.innerHTML += '<button type="submit">Submit</button>';
+        }
+    }
+
+    renderQuizList();
+
+    document.getElementById('save-quiz-btn').onclick = function() {
+        if (!quizMeta || quiz.length === 0) {
+            alert('Lengkapi profil quiz dan tambahkan minimal satu pertanyaan!');
+            return;
+        }
+        if (editingQuizIdx !== null) {
+            quizzes[editingQuizIdx] = { meta: quizMeta, questions: quiz };
+        } else {
+            quizzes.push({ meta: quizMeta, questions: quiz });
+        }
+        localStorage.setItem('quizAdminAll', JSON.stringify(quizzes));
+        renderQuizList();
+        document.querySelector('.add-question').style.display = 'none';
+        document.getElementById('quiz-form').style.display = 'none';
+        addQuizBtn.textContent = 'Tambahkan Quiz';
+        quizFormOpen = false;
+        alert('Quiz berhasil disimpan!');
+    };
+
+    document.getElementById('quiz-form').onsubmit = function(e) {
+        e.preventDefault();
+        let score = 0;
+        quiz.forEach((item, idx) => {
+            const selected = document.querySelector(`input[name='q${idx}']:checked`);
+            if(selected && selected.value === item.answer) score += 100/quiz.length;
+        });
+        score = Math.round(score);
+        document.getElementById('score').textContent = `Skor: ${score}`;
+        let grade = 'F';
+        if(score >= 91) grade = 'A';
+        else if(score >= 76) grade = 'B';
+        else if(score >= 51) grade = 'C';
+        else if(score >= 21) grade = 'D';
+        document.getElementById('grade').textContent = `Nilai: ${grade}`;
+    };
+
+    window.addQuestion = function() {
+        const q = document.getElementById('new-question').value.trim();
+        const optionInputs = document.querySelectorAll('#option-fields .option-input');
+        const opts = Array.from(optionInputs).map(input => input.value.trim()).filter(x=>x);
+        const ans = document.getElementById('new-answer').value.trim();
+        if(!q || !opts.length || !ans) return alert('Lengkapi semua field!');
+        quiz.push({ q, options: opts, answer: ans });
+        renderQuiz();
+        document.getElementById('new-question').value = '';
+        optionInputs.forEach(input => input.value = '');
+        document.getElementById('new-answer').value = '';
+    };
+
+    // Add option button for answer choices
+    document.getElementById('add-option-btn').onclick = function() {
+        const optionFields = document.getElementById('option-fields');
+        const newInput = document.createElement('input');
+        newInput.type = 'text';
+        newInput.className = 'option-input';
+        newInput.placeholder = 'Pilihan Jawaban';
+        optionFields.insertBefore(newInput, document.getElementById('add-option-btn'));
+        newInput.focus();
+    };
+    </script>
+<script>
+(function(){
+  const toggle = document.querySelector('.nav-toggle');
+  const overlay = document.querySelector('.nav-overlay');
+  const nav = document.querySelector('nav');
+  if(!toggle || !nav) return;
+  const close = () => document.body.classList.remove('nav-open');
+  toggle.addEventListener('click', () => document.body.classList.toggle('nav-open'));
+  if(overlay) overlay.addEventListener('click', close);
+  nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+})();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+

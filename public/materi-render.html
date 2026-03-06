@@ -1,0 +1,149 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Materi - Khulafaur Rasyidin</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/auth.js"></script>
+</head>
+<body class="with-nav">
+    <button class="nav-toggle" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+  <header>
+    <h1>Sejarah Kebudayaan Islam</h1>
+    <p id="header-subtitle">Materi Pembelajaran</p>
+  </header>
+
+  <nav>
+    <ul>
+      <li><a href="index.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Home</a></li>
+      <li><a href="materi.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Materi Guru</a></li>
+      <li><a href="materi-siswa.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Materi Siswa</a></li>
+      <li><a href="quiz/Quiz.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Quiz</a></li>
+      <li><a href="quiz/QuizUser.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Student Quiz</a></li>
+<li><a href="library.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Library</a></li>
+    </ul>
+  </nav>
+    <div class="nav-overlay" aria-hidden="true"></div>
+
+  <div class="container">
+    <a href="materi-siswa.html" class="back-btn"> Kembali ke Materi Siswa</a>
+
+    <div class="content-header">
+      <h1 id="title">Materi</h1>
+      <p class="subtitle" id="desc">Deskripsi materi</p>
+    </div>
+
+    <div class="section">
+      <h2> Pendahuluan Materi</h2>
+      <p id="intro">Belum ada pendahuluan.</p>
+    </div>
+
+    <div class="section">
+      <h2 id="timeline-title"> Timeline Pembelajaran</h2>
+      <div class="timeline-section" id="timeline"></div>
+    </div>
+
+    <div class="section">
+      <h2 id="sub-title"> Sub-Materi</h2>
+      <div class="timeline-section" id="sub"></div>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2024 Sejarah Khulafaur Rasyidin - Dibuat untuk Tujuan Edukasi</p>
+  </footer>
+
+  <script>
+  const K = 'materiProfilesV3';
+  const L = 'materiProfilesV2';
+  const L2 = 'materiProfiles';
+  const id = new URLSearchParams(location.search).get('id') || '';
+
+  function esc(s) {
+    return String(s || '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+  }
+
+  function load() {
+    for (const key of [K, L, L2]) {
+      try {
+        const d = JSON.parse(localStorage.getItem(key) || '[]');
+        if (Array.isArray(d) && d.length) return d;
+      } catch (_) {}
+    }
+    return [];
+  }
+
+  function timelineItem(title, text) {
+    return '<div class="timeline-item"><h3>' + esc(title) + '</h3><p>' + esc(text).replaceAll('\n', '<br>') + '</p></div>';
+  }
+
+  function render() {
+    const list = load();
+    const m = list.find((x) => x.id === id);
+    if (!m) {
+      document.getElementById('title').textContent = 'Materi tidak ditemukan';
+      document.getElementById('desc').textContent = 'Periksa kembali link materi.';
+      document.getElementById('header-subtitle').textContent = 'Materi tidak ditemukan';
+      return;
+    }
+
+    document.title = (m.nama || 'Materi') + ' - Khulafaur Rasyidin';
+    document.getElementById('title').textContent = m.nama || 'Tanpa Judul';
+    document.getElementById('desc').textContent = m.deskripsi || '';
+    document.getElementById('header-subtitle').textContent = m.deskripsi || 'Materi Pembelajaran';
+    document.getElementById('intro').innerHTML = esc(m.pendahuluan || 'Belum ada pendahuluan.').replaceAll('\n', '<br>');
+
+    const cfg = m.templateConfig || {};
+    const timelineTitle = cfg.timelineTitle || "Timeline Pembelajaran";
+    const subTitle = cfg.subTitle || "Sub-Materi";
+    const timelineNote = cfg.timelineNote || "Rincian timeline pembelajaran untuk topik ini.";
+    document.getElementById("timeline-title").textContent = timelineTitle;
+    document.getElementById("sub-title").textContent = subTitle;
+
+    const timeline = document.getElementById('timeline');
+    timeline.innerHTML = '';
+    (m.timeline || []).forEach((t) => {
+      timeline.innerHTML += timelineItem(t, timelineNote);
+    });
+    if (!(m.timeline || []).length) {
+      timeline.innerHTML = timelineItem('Belum ada timeline', 'Silakan isi timeline di halaman Materi Guru.');
+    }
+
+    const sub = document.getElementById('sub');
+    sub.innerHTML = '';
+    (m.subMateri || []).forEach((s) => {
+      sub.innerHTML += timelineItem(s.judul || 'Sub-materi', s.isi || '');
+    });
+    if (!(m.subMateri || []).length) {
+      sub.innerHTML = timelineItem('Belum ada sub-materi', 'Silakan isi sub-materi di halaman Materi Guru.');
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', render);
+  </script>
+<script>
+(function(){
+  const toggle = document.querySelector('.nav-toggle');
+  const overlay = document.querySelector('.nav-overlay');
+  const nav = document.querySelector('nav');
+  if(!toggle || !nav) return;
+  const close = () => document.body.classList.remove('nav-open');
+  toggle.addEventListener('click', () => document.body.classList.toggle('nav-open'));
+  if(overlay) overlay.addEventListener('click', close);
+  nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+})();
+</script>
+</body>
+</html>
+
+
+
+
+
+

@@ -1,0 +1,185 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Sejarah Khulafaur Rasyidin</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body.login-page,
+    body.login-page input,
+    body.login-page button {
+      font-family: "Trebuchet MS", "Segoe UI", Tahoma, sans-serif;
+    }
+
+    body.login-page h1,
+    body.login-page h2,
+    body.login-page label,
+    body.login-page button {
+      font-weight: 800;
+    }
+
+    .login-wrap {
+      min-height: 70vh;
+      display: grid;
+      place-items: center;
+      padding: 2rem 1rem;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+      padding: 1.5rem;
+    }
+
+    .login-card h2 {
+      color: #1a472a;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .login-card label {
+      display: block;
+      margin-bottom: 0.35rem;
+      font-weight: 600;
+    }
+
+    .login-card input {
+      width: 100%;
+      padding: 0.7rem 0.8rem;
+      margin-bottom: 1rem;
+      border: 1px solid #ccd4cc;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    .login-card button {
+      width: 100%;
+      border: 0;
+      border-radius: 8px;
+      background: #218838;
+      color: #fff;
+      padding: 0.75rem;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .login-card button:hover {
+      background: #1a6f2d;
+    }
+
+    .error {
+      color: #b00020;
+      min-height: 1.2rem;
+      margin-top: 0.75rem;
+      text-align: center;
+      font-size: 0.95rem;
+    }
+
+    .hint {
+      margin-top: 0.75rem;
+      color: #555;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body class="login-page">
+  <header>
+    <h1>Interactive E-module by SANS Project</h1>
+    <p>Silakan login untuk mengakses materi</p>
+  </header>
+
+  <main class="login-wrap">
+    <form class="login-card" id="login-form" autocomplete="off">
+      <h2>Login</h2>
+
+      <label for="username">Username</label>
+      <input id="username" name="username" type="text" required>
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" required>
+
+      <button type="submit">Masuk</button>
+      <p id="error" class="error"></p>
+      <p class="hint">silahkan login dengan akun anda</p>
+    </form>
+  </main>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "authSession";
+      const HOME_PAGE = "index.html";
+      const restrictedForUser = new Set(["materi.html", "Quiz.html", "hasil-penskoran.html"]);
+
+      const form = document.getElementById("login-form");
+      const errorEl = document.getElementById("error");
+
+      const params = new URLSearchParams(window.location.search);
+      let next = params.get("next") || HOME_PAGE;
+      const loginPath = new URL(window.location.href).pathname;
+      const basePath = loginPath.slice(0, loginPath.lastIndexOf("/") + 1) || "/";
+
+      const normalizeNext = (value) => {
+        if (!value || value.includes("/login.html") || value.includes("login.html")) return HOME_PAGE;
+        try {
+          const url = new URL(value, window.location.href);
+          let path = url.pathname;
+
+          // If next points to root (e.g. /index.html) while app is served from /public/,
+          // remap it to current base path so local dev server keeps working.
+          if (path.startsWith("/") && !path.startsWith(basePath)) {
+            path = basePath + path.replace(/^\/+/, "");
+          }
+
+          return `${path}${url.search}${url.hash}`;
+        } catch (_) {
+          return HOME_PAGE;
+        }
+      };
+
+      next = normalizeNext(next);
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        errorEl.textContent = "";
+
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value;
+
+        let role = null;
+
+        if (username === "ADMIN" && password === "1234") {
+          role = "ADMIN";
+        } else if (username === "USER" && password === "MAUWH") {
+          role = "USER";
+        }
+
+        if (!role) {
+          errorEl.textContent = "Username atau password salah.";
+          return;
+        }
+
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({ username, role, loginAt: new Date().toISOString() })
+        );
+
+        if (role === "USER") {
+          const nextPage = new URL(next, window.location.href).pathname.split("/").pop();
+          if (restrictedForUser.has(nextPage)) {
+            next = HOME_PAGE;
+          }
+        }
+
+        window.location.href = next;
+      });
+    })();
+  </script>
+</body>
+</html>
+

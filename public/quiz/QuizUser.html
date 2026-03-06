@@ -1,0 +1,248 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Quiz</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="../js/auth.js"></script>
+    <style>
+        .identity-form input { width: 100%; margin-bottom: 0.7rem; padding: 0.6rem; border: 1px solid #cfd8cf; border-radius: 6px; }
+        .identity-form button { background: #1a472a; color: #fff; border: none; border-radius: 6px; padding: 0.6rem 1rem; cursor: pointer; }
+        .quiz-item { background:#f5f5f5;padding:1rem;border-radius:8px;margin-bottom:1rem; }
+        .quiz-item button { margin-left:1rem;background:#1a472a;color:#fff;border-radius:5px;padding:0.3rem 1rem;border:none;cursor:pointer; }
+        .question { margin-bottom: 1.2rem; }
+        .question p { font-weight: 600; }
+        .result-box { background:#f5f5f5;border-radius:8px;padding:1rem;margin-top:1rem; }
+        .status { color: #155724; font-size: 0.95rem; margin-top: 0.7rem; min-height: 1.2rem; }
+        .punishment-modal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(10, 22, 30, 0.62); z-index: 2000; padding: 1rem; }
+        .punishment-modal.active { display: flex; }
+        .punishment-modal-card { width: min(92vw, 430px); background: #fff; border-radius: 12px; padding: 1rem; border: 1px solid #f3b2b8; box-shadow: 0 18px 35px rgba(0,0,0,.26); }
+        .punishment-modal-card p { margin: 0 0 0.8rem 0; color: #8d1c27; font-weight: 700; line-height: 1.35; }
+        .punishment-modal-btn { display: inline-block; background: #c0392b; color: #fff; border: none; border-radius: 6px; padding: 0.58rem 1rem; text-decoration: none; font-weight: 700; cursor: pointer; }
+    </style>
+</head>
+<body class="with-nav">
+    <button class="nav-toggle" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+    <header>
+        <h1>Sejarah Kebudayaan Islam</h1>
+        <p>Mengenal Masa Keemasan Islam Melalui Kehidupan 4 Khalifah</p>
+    </header>
+    <nav>
+        <ul>
+            <li><a href="../index.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Home</a></li>
+            <li><a href="../materi.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Materi Guru</a></li>
+            <li><a href="../materi-siswa.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Materi Siswa</a></li>
+            <li><a href="Quiz.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Quiz</a></li>
+            <li><a href="QuizUser.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Student Quiz</a></li>
+<li><a href="../library.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Library</a></li>
+        </ul>
+    </nav>
+    <div class="nav-overlay" aria-hidden="true"></div>
+    <div class="container">
+        <div class="content-header">
+            <h1>Student Quiz</h1>
+            <p class="subtitle" id="subtitle">Isi identitas dulu, lalu pilih quiz dan submit jawaban.</p>
+        </div>
+        <div class="section">
+            <div class="identity-form">
+                <h3>Identitas Siswa</h3>
+                <input type="text" id="student-name" placeholder="Nama Lengkap" required>
+                <input type="text" id="student-nis" placeholder="NIS / NISN" required>
+                <input type="text" id="student-class" placeholder="Kelas" required>
+                <button type="button" id="save-identity">Simpan Identitas</button>
+                <p class="status" id="identity-status"></p>
+            </div>
+        </div>
+        <div class="section">
+            <div id="quiz-list-section"></div>
+            <form id="quiz-form" style="display:none;"></form>
+            <div class="result-box" id="result-box" style="display:none;">
+                <div class="score" id="score"></div>
+                <div class="grade" id="grade"></div>
+                <p class="status" id="upload-status"></p>
+            </div>
+        </div>
+    </div>
+    <div class="punishment-modal" id="punishment-modal" role="dialog" aria-modal="true" aria-labelledby="punishment-text">
+        <div class="punishment-modal-card">
+            <p id="punishment-text">kamu gagal, mainkan game sebagai hukuman</p>
+            <button class="punishment-modal-btn" id="go-punishment-btn" type="button">mainkan game</button>
+        </div>
+    </div>
+    <footer>
+        <p>&copy; 2024 Sejarah Khulafaur Rasyidin - Dibuat untuk Tujuan Edukasi</p>
+    </footer>
+    <script src="../js/scoring-system.js"></script>
+    <script>
+    let quizzes = JSON.parse(localStorage.getItem("quizAdminAll") || "[]");
+    let quiz = [];
+    let quizMeta = null;
+    let identity = null;
+    const PUNISHMENT_KEY = "punishmentLockV1";
+    const PUNISHMENT_PAGE = "punishment-game.html";
+
+    function openPunishmentModal() {
+        const modal = document.getElementById("punishment-modal");
+        if (modal) modal.classList.add("active");
+    }
+
+    function loadIdentity() {
+        try {
+            const data = JSON.parse(localStorage.getItem("studentIdentityV1") || "{}");
+            if (!data || typeof data !== "object") return null;
+            return data;
+        } catch (_) {
+            return null;
+        }
+    }
+
+    function saveIdentity() {
+        const nama = document.getElementById("student-name").value.trim();
+        const nis = document.getElementById("student-nis").value.trim();
+        const kelas = document.getElementById("student-class").value.trim();
+        if (!nama || !nis || !kelas) {
+            document.getElementById("identity-status").textContent = "Lengkapi nama, NIS, dan kelas.";
+            return;
+        }
+        identity = { nama, nis, kelas };
+        localStorage.setItem("studentIdentityV1", JSON.stringify(identity));
+        document.getElementById("identity-status").textContent = "Identitas tersimpan. Anda bisa mengerjakan quiz.";
+        renderQuizList();
+    }
+
+    function setIdentityToForm(data) {
+        if (!data) return;
+        document.getElementById("student-name").value = data.nama || "";
+        document.getElementById("student-nis").value = data.nis || "";
+        document.getElementById("student-class").value = data.kelas || "";
+    }
+
+    function renderQuizList() {
+        const section = document.getElementById("quiz-list-section");
+        section.innerHTML = "";
+        if (!identity) {
+            section.innerHTML = "<p style='color:#666;'>Simpan identitas terlebih dahulu sebelum memilih quiz.</p>";
+            return;
+        }
+        if (quizzes.length === 0) {
+            section.innerHTML = "<p style='color:#666;'>Belum ada quiz. Silakan hubungi admin.</p>";
+            return;
+        }
+        quizzes.forEach((qz, idx) => {
+            const div = document.createElement("div");
+            div.className = "quiz-item";
+            div.innerHTML = "<b>" + qz.meta.name + "</b> | Tema: " + qz.meta.theme + " | Tipe: " + qz.meta.type +
+              "<button type='button' onclick='selectQuiz(" + idx + ")'>Kerjakan Quiz</button>";
+            section.appendChild(div);
+        });
+    }
+
+    window.selectQuiz = function(idx) {
+        if (!identity) {
+            document.getElementById("identity-status").textContent = "Simpan identitas terlebih dahulu.";
+            return;
+        }
+        quiz = quizzes[idx].questions.slice();
+        quizMeta = quizzes[idx].meta;
+        document.getElementById("quiz-form").style.display = "block";
+        document.getElementById("subtitle").textContent =
+            "Quiz: " + quizMeta.name + " | Tema: " + quizMeta.theme + " | Tipe: " + quizMeta.type;
+        renderQuiz();
+    };
+
+    function renderQuiz() {
+        const form = document.getElementById("quiz-form");
+        form.innerHTML = "";
+        if (quiz.length === 0) {
+            form.innerHTML = "<p style='text-align:center;color:#666;font-size:1.1rem;'>Belum ada soal pada quiz ini.</p>";
+            return;
+        }
+        quiz.forEach((item, idx) => {
+            const qDiv = document.createElement("div");
+            qDiv.className = "question";
+            qDiv.innerHTML = "<p>" + (idx + 1) + ". " + item.q + "</p>";
+            item.options.forEach((opt) => {
+                qDiv.innerHTML += "<label><input type='radio' name='q" + idx + "' value='" + String(opt).replaceAll("'", "&#39;") + "' required> " + opt + "</label><br>";
+            });
+            form.appendChild(qDiv);
+        });
+        form.innerHTML += "<button type='submit'>Submit</button>";
+    }
+
+    async function submitQuiz(e) {
+        e.preventDefault();
+        if (!identity) {
+            document.getElementById("identity-status").textContent = "Simpan identitas sebelum submit quiz.";
+            return;
+        }
+        const selectedAnswers = quiz.map((_, idx) => {
+            const selected = document.querySelector("input[name='q" + idx + "']:checked");
+            return selected ? selected.value : "";
+        });
+        const submission = ScoringSystem.buildSubmission({
+            quizMeta,
+            questions: quiz,
+            selectedAnswers,
+            identity,
+        });
+        ScoringSystem.addSubmission(submission);
+
+        document.getElementById("result-box").style.display = "block";
+        document.getElementById("score").textContent = "Skor: " + submission.score;
+        document.getElementById("grade").textContent = "Nilai: " + submission.grade;
+        document.getElementById("upload-status").textContent = "Hasil tersimpan di penyimpanan lokal.";
+
+        const isPunishedGrade = submission.grade === "C" || submission.grade === "D" || submission.grade === "F";
+        if (isPunishedGrade) {
+            let authSession = {};
+            try {
+                authSession = JSON.parse(localStorage.getItem("authSession") || "{}") || {};
+            } catch (_) {
+                authSession = {};
+            }
+            localStorage.setItem(PUNISHMENT_KEY, JSON.stringify({
+                locked: true,
+                requiredScore: 20,
+                sourceGrade: submission.grade,
+                sourceQuiz: (quizMeta && quizMeta.name) || "Quiz",
+                owner: authSession.username || "",
+                lockedAt: new Date().toISOString()
+            }));
+            openPunishmentModal();
+        } else {
+            localStorage.removeItem(PUNISHMENT_KEY);
+        }
+
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        identity = loadIdentity();
+        setIdentityToForm(identity);
+        renderQuizList();
+        document.getElementById("save-identity").addEventListener("click", saveIdentity);
+        document.getElementById("quiz-form").addEventListener("submit", submitQuiz);
+        document.getElementById("go-punishment-btn").addEventListener("click", function() {
+            window.location.replace(PUNISHMENT_PAGE);
+        });
+    });
+    </script>
+<script>
+(function(){
+  const toggle = document.querySelector('.nav-toggle');
+  const overlay = document.querySelector('.nav-overlay');
+  const nav = document.querySelector('nav');
+  if(!toggle || !nav) return;
+  const close = () => document.body.classList.remove('nav-open');
+  toggle.addEventListener('click', () => document.body.classList.toggle('nav-open'));
+  if(overlay) overlay.addEventListener('click', close);
+  nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+})();
+</script>
+</body>
+</html>
+
+
+
+
+

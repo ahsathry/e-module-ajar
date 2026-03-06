@@ -1,0 +1,91 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hasil Belajar</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/auth.js"></script>
+  <style>
+    .search-form input{width:100%;padding:.6rem;border:1px solid #cfd8cf;border-radius:6px;margin-bottom:.7rem}
+    .search-form button{background:#1a472a;color:#fff;border:none;border-radius:6px;padding:.6rem 1rem;cursor:pointer}
+    .result-card{background:#fff;border-radius:10px;padding:1rem;margin-top:1rem;box-shadow:0 2px 5px rgba(0,0,0,.08)}
+    .result-card h3{color:#155724;margin-bottom:.4rem}
+    .note{background:#f5f5f5;padding:.8rem;border-radius:6px;margin-top:.7rem}
+  </style>
+</head>
+<body class="with-nav">
+    <button class="nav-toggle" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+<header><h1>Sejarah Kebudayaan Islam</h1><p>Rekap Hasil Belajar Siswa</p></header>
+<nav><ul>
+<li><a href="index.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Home</a></li>
+<li><a href="materi.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Materi Guru</a></li>
+<li><a href="materi-siswa.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Materi Siswa</a></li>
+<li><a href="quiz/Quiz.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Quiz</a></li>
+<li><a href="quiz/QuizUser.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Student Quiz</a></li>
+<li><a href="library.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Library</a></li>
+</ul></nav>
+    <div class="nav-overlay" aria-hidden="true"></div>
+<div class="container">
+  <div class="content-header"><h1>Hasil Belajar</h1><p class="subtitle">Lihat nilai quiz dan catatan tindak lanjut dari guru.</p></div>
+  <div class="section">
+    <div class="search-form">
+      <label>Nama Siswa</label>
+      <input type="text" id="nama" placeholder="Nama Lengkap">
+      <label>NIS / NISN</label>
+      <input type="text" id="nis" placeholder="NIS / NISN">
+      <button type="button" id="lihat">Lihat Hasil</button>
+    </div>
+    <div id="hasil"></div>
+  </div>
+</div>
+<footer><p>&copy; 2024 Sejarah Khulafaur Rasyidin - Dibuat untuk Tujuan Edukasi</p></footer>
+<script src="js/scoring-system.js"></script>
+<script>
+function esc(v){return String(v||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')}
+function fillSavedIdentity(){
+  try{
+    const id=JSON.parse(localStorage.getItem('studentIdentityV1')||'{}');
+    document.getElementById('nama').value=id.nama||'';
+    document.getElementById('nis').value=id.nis||'';
+  }catch(_){ }
+}
+function render(){
+  const nama=document.getElementById('nama').value.trim();
+  const nis=document.getElementById('nis').value.trim();
+  const results=ScoringSystem.filterByIdentity({nama,nis});
+  const box=document.getElementById('hasil');
+  box.innerHTML='';
+  if(!nis && !nama){box.innerHTML='<p style="color:#666;margin-top:1rem;">Isi nama dan/atau NIS untuk melihat hasil.</p>';return}
+  if(!results.length){box.innerHTML='<p style="color:#666;margin-top:1rem;">Data hasil belum ditemukan. Pastikan nama/NIS sama seperti saat submit quiz.</p>';return}
+  results.forEach(item=>{
+    const card=document.createElement('div');
+    card.className='result-card';
+    card.innerHTML='<h3>'+esc(item.quizMeta?.name||'-')+'</h3>'+
+      '<p>Skor: <b>'+item.score+'</b> | Nilai: <b>'+esc(item.grade||'-')+'</b></p>'+
+      '<p>Waktu submit: '+esc(item.submittedAt||'-')+'</p>'+
+      '<div class="note"><b>Catatan Guru:</b><br>'+(item.adminNote?esc(item.adminNote).replaceAll('\n','<br>'):'Belum ada catatan dari guru.')+'</div>';
+    box.appendChild(card);
+  });
+}
+document.addEventListener('DOMContentLoaded',()=>{fillSavedIdentity();document.getElementById('lihat').onclick=render});
+</script>
+<script>
+(function(){
+  const toggle = document.querySelector('.nav-toggle');
+  const overlay = document.querySelector('.nav-overlay');
+  const nav = document.querySelector('nav');
+  if(!toggle || !nav) return;
+  const close = () => document.body.classList.remove('nav-open');
+  toggle.addEventListener('click', () => document.body.classList.toggle('nav-open'));
+  if(overlay) overlay.addEventListener('click', close);
+  nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+})();
+</script>
+</body>
+</html>
+
+
+
+
+

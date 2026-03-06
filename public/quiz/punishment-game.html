@@ -1,0 +1,520 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Punishment Game - Reach 20</title>
+  <script src="../js/auth.js"></script>
+  <style>
+    :root {
+      --bg-top: #91d8f7;
+      --bg-bottom: #d8f6ff;
+      --panel: #ffffff;
+      --ink: #14323f;
+      --accent: #1d9d5c;
+      --danger: #c0392b;
+      --pipe: #1f8f4e;
+      --pipe-dark: #136133;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+    }
+
+    .game-shell {
+      width: min(92vw, 720px);
+      background: rgba(255, 255, 255, 0.75);
+      border: 2px solid rgba(20, 50, 63, 0.12);
+      border-radius: 16px;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.16);
+      padding: 1rem;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: clamp(1.05rem, 1.7vw, 1.25rem);
+    }
+
+    .rule {
+      margin: 0;
+      font-size: 0.93rem;
+      line-height: 1.35;
+    }
+
+    .status {
+      padding: 0.4rem 0.6rem;
+      border-radius: 10px;
+      background: #eef8ff;
+      border: 1px solid #cfe9f9;
+      font-size: 0.86rem;
+    }
+
+    .status.success {
+      background: #e8f8ef;
+      border-color: #b8e6cb;
+      color: #17683d;
+      font-weight: 700;
+    }
+
+    canvas {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      display: block;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #7fd1f2 0%, #b5ecff 75%);
+      border: 2px solid rgba(20, 50, 63, 0.15);
+    }
+
+    .hud {
+      margin-top: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .score {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 0.52rem 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--panel);
+      color: var(--ink);
+      border: 1px solid rgba(20, 50, 63, 0.2);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .back-link {
+      display: none;
+      border-radius: 10px;
+      padding: 0.52rem 0.84rem;
+      font-weight: 700;
+      text-decoration: none;
+      background: #155724;
+      color: #fff;
+    }
+
+    .hint {
+      margin-top: 0.45rem;
+      font-size: 0.85rem;
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <main class="game-shell">
+    <div class="topbar">
+      <div>
+        <h1>Flappy Punishment Game</h1>
+        <p class="rule">Students with score <strong>C or below</strong> must reach <strong>20 points</strong> to complete punishment.</p>
+      </div>
+      <div id="status" class="status">Not completed</div>
+    </div>
+
+    <canvas id="game" width="960" height="540" aria-label="Flappy style game canvas"></canvas>
+
+    <div class="hud">
+      <div class="score">Score: <span id="score">0</span> / 20</div>
+      <div class="controls">
+        <button id="startBtn" class="primary" type="button">Start</button>
+        <button id="restartBtn" type="button">Restart</button>
+        <a id="backHomeLink" class="back-link" href="../index.html">Kembali ke Home</a>
+      </div>
+    </div>
+    <p class="hint">Control: press <strong>Space</strong>, <strong>Arrow Up</strong>, or click/tap the game area to flap.</p>
+  </main>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d');
+      const scoreEl = document.getElementById('score');
+      const statusEl = document.getElementById('status');
+      const startBtn = document.getElementById('startBtn');
+      const restartBtn = document.getElementById('restartBtn');
+      const backHomeLink = document.getElementById('backHomeLink');
+
+      const PUNISHMENT_KEY = 'punishmentLockV1';
+      const FORTUNE_PAGE = 'fortune-wheel.html';
+      const TARGET_SCORE = 20;
+      const gravity = 0.43;
+      const flapPower = -7.8;
+      const birdRadius = 16;
+      const birdX = 190;
+      const pipeWidth = 90;
+      const pipeGap = 170;
+      const pipeSpeed = 3.1;
+      const pipeSpawnEvery = 1450;
+
+      let birdY = canvas.height / 2;
+      let birdVelocity = 0;
+      let pipes = [];
+      let score = 0;
+      let running = false;
+      let gameOver = false;
+      let completed = false;
+      let lastSpawnTime = 0;
+      let frameId = null;
+      let prevTime = 0;
+      let redirectScheduled = false;
+
+      function resetGameState() {
+        birdY = canvas.height / 2;
+        birdVelocity = 0;
+        pipes = [];
+        score = 0;
+        running = false;
+        gameOver = false;
+        completed = false;
+        lastSpawnTime = 0;
+        prevTime = 0;
+        redirectScheduled = false;
+        startBtn.disabled = false;
+        restartBtn.disabled = false;
+        scoreEl.textContent = String(score);
+        setStatus(false);
+        drawScene();
+      }
+
+      function setStatus(isComplete) {
+        if (isComplete) {
+          statusEl.textContent = 'Punishment completed';
+          statusEl.classList.add('success');
+          backHomeLink.style.display = 'inline-block';
+        } else {
+          statusEl.textContent = 'Not completed';
+          statusEl.classList.remove('success');
+          backHomeLink.style.display = 'none';
+        }
+      }
+
+      function unlockPunishment() {
+        let owner = "";
+        try {
+          const current = JSON.parse(localStorage.getItem(PUNISHMENT_KEY) || "{}");
+          owner = current.owner || "";
+        } catch (_) {}
+        const state = {
+          locked: false,
+          requiredScore: TARGET_SCORE,
+          owner,
+          clearedByGame: true,
+          completedAt: new Date().toISOString()
+        };
+        localStorage.setItem(PUNISHMENT_KEY, JSON.stringify(state));
+      }
+
+      function spawnPipe() {
+        const minTop = 70;
+        const maxTop = canvas.height - pipeGap - 70;
+        const topHeight = minTop + Math.random() * (maxTop - minTop);
+        pipes.push({
+          x: canvas.width + pipeWidth,
+          topHeight,
+          scored: false
+        });
+      }
+
+      function flap() {
+        if (!running || gameOver || completed) {
+          return;
+        }
+        birdVelocity = flapPower;
+      }
+
+      function startGame() {
+        if (redirectScheduled) {
+          return;
+        }
+        if (running && !gameOver && !completed) {
+          return;
+        }
+        cancelAnimationFrame(frameId);
+        resetGameState();
+        running = true;
+        lastSpawnTime = performance.now();
+        prevTime = performance.now();
+        frameId = requestAnimationFrame(loop);
+      }
+
+      function restartGame() {
+        if (redirectScheduled) {
+          return;
+        }
+        startGame();
+      }
+
+      function stopGame() {
+        running = false;
+        cancelAnimationFrame(frameId);
+      }
+
+      function redirectToFortuneWheel() {
+        if (redirectScheduled || completed || score >= TARGET_SCORE) {
+          return;
+        }
+        redirectScheduled = true;
+        startBtn.disabled = true;
+        restartBtn.disabled = true;
+        try {
+          const current = JSON.parse(localStorage.getItem(PUNISHMENT_KEY) || '{}') || {};
+          const state = {
+            locked: true,
+            requiredScore: TARGET_SCORE,
+            owner: current.owner || '',
+            failedGame: true,
+            failedAt: new Date().toISOString()
+          };
+          localStorage.setItem(PUNISHMENT_KEY, JSON.stringify(state));
+        } catch (_) {}
+        drawScene();
+        setTimeout(() => {
+          window.location.replace(FORTUNE_PAGE);
+        }, 1500);
+      }
+
+      function update(dt, now) {
+        birdVelocity += gravity;
+        birdY += birdVelocity * dt;
+
+        if (now - lastSpawnTime >= pipeSpawnEvery) {
+          spawnPipe();
+          lastSpawnTime = now;
+        }
+
+        for (let i = pipes.length - 1; i >= 0; i -= 1) {
+          const pipe = pipes[i];
+          pipe.x -= pipeSpeed * dt;
+
+          if (!pipe.scored && pipe.x + pipeWidth < birdX) {
+            pipe.scored = true;
+            score += 1;
+            scoreEl.textContent = String(score);
+
+            if (score >= TARGET_SCORE) {
+              completed = true;
+              unlockPunishment();
+              setStatus(true);
+              stopGame();
+            }
+          }
+
+          if (pipe.x + pipeWidth < -10) {
+            pipes.splice(i, 1);
+          }
+        }
+
+        if (birdY - birdRadius <= 0 || birdY + birdRadius >= canvas.height) {
+          gameOver = true;
+          stopGame();
+          redirectToFortuneWheel();
+        }
+
+        if (gameOver || completed) {
+          return;
+        }
+
+        for (const pipe of pipes) {
+          const inPipeX = birdX + birdRadius > pipe.x && birdX - birdRadius < pipe.x + pipeWidth;
+          if (!inPipeX) {
+            continue;
+          }
+          const hitTop = birdY - birdRadius < pipe.topHeight;
+          const hitBottom = birdY + birdRadius > pipe.topHeight + pipeGap;
+          if (hitTop || hitBottom) {
+            gameOver = true;
+            stopGame();
+            redirectToFortuneWheel();
+            break;
+          }
+        }
+      }
+
+      function drawBackground() {
+        const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        g.addColorStop(0, '#78cbed');
+        g.addColorStop(1, '#c7f3ff');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        ctx.beginPath();
+        ctx.ellipse(210, 95, 75, 28, 0, 0, Math.PI * 2);
+        ctx.ellipse(280, 95, 62, 23, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.ellipse(650, 130, 85, 30, 0, 0, Math.PI * 2);
+        ctx.ellipse(725, 130, 60, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#8fdc84';
+        ctx.fillRect(0, canvas.height - 35, canvas.width, 35);
+      }
+
+      function drawPipes() {
+        for (const pipe of pipes) {
+          ctx.fillStyle = '#1f8f4e';
+          ctx.fillRect(pipe.x, 0, pipeWidth, pipe.topHeight);
+          ctx.fillRect(pipe.x, pipe.topHeight + pipeGap, pipeWidth, canvas.height - (pipe.topHeight + pipeGap));
+
+          ctx.fillStyle = '#136133';
+          ctx.fillRect(pipe.x - 5, pipe.topHeight - 16, pipeWidth + 10, 16);
+          ctx.fillRect(pipe.x - 5, pipe.topHeight + pipeGap, pipeWidth + 10, 16);
+        }
+      }
+
+      function drawBird() {
+        ctx.save();
+        ctx.translate(birdX, birdY);
+
+        ctx.fillStyle = '#ffd54f';
+        ctx.beginPath();
+        ctx.arc(0, 0, birdRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffa000';
+        ctx.beginPath();
+        ctx.moveTo(10, 2);
+        ctx.lineTo(26, 7);
+        ctx.lineTo(10, 12);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(-4, -5, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#222';
+        ctx.beginPath();
+        ctx.arc(-2, -5, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawOverlay() {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.textAlign = 'center';
+
+        if (completed) {
+          ctx.fillStyle = '#1b7b45';
+          ctx.font = 'bold 46px Segoe UI';
+          ctx.fillText('Punishment Completed!', canvas.width / 2, canvas.height / 2 - 18);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 28px Segoe UI';
+          ctx.fillText('Final Score: ' + score, canvas.width / 2, canvas.height / 2 + 26);
+        } else if (gameOver) {
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 46px Segoe UI';
+          ctx.fillText('Game Over', canvas.width / 2, canvas.height / 2 - 12);
+          ctx.font = 'bold 25px Segoe UI';
+          ctx.fillText('Score: ' + score + ' / ' + TARGET_SCORE, canvas.width / 2, canvas.height / 2 + 30);
+          if (redirectScheduled) {
+            ctx.font = 'bold 22px Segoe UI';
+            ctx.fillText('Skor belum 20. Menuju roda hukuman...', canvas.width / 2, canvas.height / 2 + 64);
+          }
+        } else if (!running) {
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 40px Segoe UI';
+          ctx.fillText('Press Start', canvas.width / 2, canvas.height / 2 - 6);
+          ctx.font = 'bold 22px Segoe UI';
+          ctx.fillText('Then tap/click/Space to fly', canvas.width / 2, canvas.height / 2 + 28);
+        }
+      }
+
+      function drawScene() {
+        drawBackground();
+        drawPipes();
+        drawBird();
+
+        ctx.fillStyle = 'rgba(0,0,0,0.55)';
+        ctx.font = 'bold 30px Segoe UI';
+        ctx.textAlign = 'left';
+        ctx.fillText('Score: ' + score, 18, 42);
+        ctx.fillText('Target: ' + TARGET_SCORE, 18, 78);
+
+        if (!running || gameOver || completed) {
+          drawOverlay();
+        }
+      }
+
+      function loop(now) {
+        if (!running) {
+          drawScene();
+          return;
+        }
+
+        const dt = Math.min((now - prevTime) / 16.67, 2);
+        prevTime = now;
+
+        update(dt, now);
+        drawScene();
+
+        if (running) {
+          frameId = requestAnimationFrame(loop);
+        }
+      }
+
+      window.addEventListener('keydown', (event) => {
+        if (event.code === 'Space' || event.code === 'ArrowUp') {
+          event.preventDefault();
+          flap();
+        }
+      });
+
+      canvas.addEventListener('mousedown', flap);
+      canvas.addEventListener('touchstart', (event) => {
+        event.preventDefault();
+        flap();
+      }, { passive: false });
+
+      startBtn.addEventListener('click', startGame);
+      restartBtn.addEventListener('click', restartGame);
+
+      resetGameState();
+    })();
+  </script>
+</body>
+</html>
+

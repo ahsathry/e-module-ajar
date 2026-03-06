@@ -1,0 +1,58 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Materi Siswa</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/auth.js"></script>
+  <style>
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+    .card{background:#fff;border-radius:10px;padding:1rem}
+    .btn{display:inline-block;background:#218838;color:#fff;padding:.55rem .85rem;border-radius:6px;text-decoration:none;margin-top:.6rem}
+  </style>
+</head>
+<body class="with-nav">
+    <button class="nav-toggle" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+<header><h1>Sejarah Kebudayaan Islam</h1><p>Materi Siswa</p></header>
+<nav><ul>
+<li><a href="index.html" style="background:#218838;color:#fff;border-radius:6px;padding:.7rem 1rem;">Home</a></li>
+<li><a href="materi.html" style="background:#218838;color:#fff;border-radius:6px;padding:.7rem 1rem;">Materi Guru</a></li>
+<li><a href="materi-siswa.html" style="background:#218838;color:#fff;border-radius:6px;padding:.7rem 1rem;">Materi Siswa</a></li>
+<li><a href="quiz/Quiz.html" style="background:#218838;color:#fff;border-radius:6px;padding:.7rem 1rem;">Quiz</a></li>
+<li><a href="quiz/QuizUser.html" style="background:#218838;color:#fff;border-radius:6px;padding:.7rem 1rem;">Student Quiz</a></li>
+<li><a href="library.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Library</a></li>
+</ul></nav>
+    <div class="nav-overlay" aria-hidden="true"></div>
+<div class="container">
+  <div class="content-header"><h1>Daftar Materi</h1><p class="subtitle">Materi yang diupload guru akan otomatis muncul di sini</p></div>
+  <div id="cards" class="card-grid"></div>
+</div>
+<footer><p>&copy; 2024 Sejarah Khulafaur Rasyidin</p></footer>
+<script>
+const K='materiProfilesV3',L='materiProfilesV2',L2='materiProfiles';
+const esc=s=>String(s||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+function norm(x,i){const id=x.id||('legacy-'+i);return {id,nama:x.nama||'Tanpa Judul',deskripsi:x.deskripsi||'',driveWebLink:x.driveWebLink||(/^https?:\/\//.test(x.link||'')?x.link:'')}}
+function load(){for(const k of [K,L,L2]){try{const d=JSON.parse(localStorage.getItem(k)||'[]');if(Array.isArray(d)&&d.length)return d.map(norm)}catch(_){}}return []}
+function render(){const a=load(),cards=document.getElementById('cards');cards.innerHTML='';a.forEach(m=>{const local='materi-render.html?id='+encodeURIComponent(m.id);const href=m.driveWebLink||local;const c=document.createElement('div');c.className='card';c.innerHTML='<h3>'+esc(m.nama)+'</h3><p>'+esc(m.deskripsi)+'</p>'+(m.driveWebLink?'<p style="font-size:.85rem;color:#1a7a3e;"><b>Status:</b> sudah terupload</p>':'<p style="font-size:.85rem;color:#777;"><b>Status:</b> draft lokal</p>')+'<a class="btn" href="'+href+'" target="_blank">Buka Materi</a>';cards.appendChild(c)});if(!a.length)cards.innerHTML='<div class="card"><p>Belum ada materi. Guru bisa menambahkan dari halaman Materi Guru.</p></div>'}
+document.addEventListener('DOMContentLoaded',()=>{render();window.addEventListener('storage',render);});
+</script>
+<script>
+(function(){
+  const toggle = document.querySelector('.nav-toggle');
+  const overlay = document.querySelector('.nav-overlay');
+  const nav = document.querySelector('nav');
+  if(!toggle || !nav) return;
+  const close = () => document.body.classList.remove('nav-open');
+  toggle.addEventListener('click', () => document.body.classList.toggle('nav-open'));
+  if(overlay) overlay.addEventListener('click', close);
+  nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+})();
+</script>
+</body>
+</html>
+
+
+
+
+

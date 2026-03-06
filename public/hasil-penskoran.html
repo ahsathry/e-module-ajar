@@ -1,0 +1,100 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hasil Penskoran</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/auth.js"></script>
+  <style>
+    .result-card{background:#fff;border-radius:10px;padding:1rem;margin-bottom:1rem;box-shadow:0 2px 5px rgba(0,0,0,.08)}
+    .result-card h3{color:#155724;margin-bottom:.4rem}
+    .answer-list{margin-top:.6rem;padding-left:1.2rem}
+    .answer-list li{margin-bottom:.35rem}
+    .note-box textarea{width:100%;min-height:90px;border:1px solid #cfd8cf;border-radius:6px;padding:.6rem}
+    .note-box button{margin-top:.5rem;background:#1a472a;color:#fff;border:none;border-radius:6px;padding:.5rem .9rem;cursor:pointer}
+    .actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem}
+    .actions button{background:#218838;color:#fff;border:none;border-radius:6px;padding:.6rem 1rem;cursor:pointer}
+    .status{font-size:.95rem;color:#155724;min-height:1.2rem}
+  </style>
+</head>
+<body class="with-nav">
+    <button class="nav-toggle" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+<header><h1>Sejarah Kebudayaan Islam</h1><p>Monitoring Hasil Siswa</p></header>
+<nav><ul>
+<li><a href="index.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Home</a></li>
+<li><a href="materi.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Materi Guru</a></li>
+<li><a href="materi-siswa.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Materi Siswa</a></li>
+<li><a href="quiz/Quiz.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Quiz</a></li>
+<li><a href="quiz/QuizUser.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Student Quiz</a></li>
+<li><a href="library.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Library</a></li>
+</ul></nav>
+    <div class="nav-overlay" aria-hidden="true"></div>
+<div class="container">
+  <div class="content-header"><h1>Hasil Penskoran</h1><p class="subtitle">Admin memantau nilai, jawaban, identitas siswa, dan memberi catatan tindak lanjut.</p></div>
+  <div class="section">
+    <div class="actions">
+      <button type="button" id="refresh">Refresh Data</button>
+    </div>
+    <p class="status" id="status"></p>
+    <div id="results"></div>
+  </div>
+</div>
+<footer><p>&copy; 2024 Sejarah Khulafaur Rasyidin - Dibuat untuk Tujuan Edukasi</p></footer>
+<script src="js/scoring-system.js"></script>
+<script>
+function esc(v){return String(v||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')}
+function render(){
+  const list=ScoringSystem.loadResults();
+  const box=document.getElementById('results');
+  box.innerHTML='';
+  if(!list.length){box.innerHTML='<p style="color:#666;">Belum ada hasil quiz dari siswa.</p>';return}
+  list.forEach(item=>{
+    const card=document.createElement('div');
+    card.className='result-card';
+    const answers=(item.answerDetails||[]).map((a,i)=>'<li>'+(i+1)+'. '+esc(a.question)+' | Jawaban: <b>'+esc(a.selectedAnswer||'-')+'</b> | Kunci: '+esc(a.correctAnswer||'-')+' | '+(a.isCorrect?'Benar':'Salah')+'</li>').join('');
+    card.innerHTML='<h3>'+esc(item.identity?.nama||'-')+' ('+esc(item.identity?.nis||'-')+')</h3>'+
+      '<p>Kelas: '+esc(item.identity?.kelas||'-')+'</p>'+
+      '<p>Quiz: '+esc(item.quizMeta?.name||'-')+' | Skor: <b>'+item.score+'</b> | Nilai: <b>'+esc(item.grade||'-')+'</b></p>'+
+      '<p>Waktu submit: '+esc(item.submittedAt||'-')+'</p>'+
+      '<ol class="answer-list">'+answers+'</ol>'+
+      '<div class="note-box"><label>Catatan untuk siswa</label><textarea id="note-'+item.id+'">'+esc(item.adminNote||'')+'</textarea><button type="button" data-save="'+item.id+'">Simpan Catatan</button></div>'+
+      (item.adminScoredAt?'<p style="margin-top:.5rem;color:#666;">Terakhir dinilai: '+esc(item.adminScoredBy||'ADMIN')+' pada '+esc(item.adminScoredAt)+'</p>':'');
+    box.appendChild(card);
+  });
+
+  document.querySelectorAll('button[data-save]').forEach(btn=>{
+    btn.onclick=async()=>{
+      const id=btn.dataset.save;
+      const note=document.getElementById('note-'+id).value.trim();
+      ScoringSystem.updateAdminNote(id,note);
+      document.getElementById('status').textContent='Catatan tersimpan di penyimpanan lokal.';
+      render();
+    }
+  });
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  render();
+  document.getElementById('refresh').onclick=render;
+});
+</script>
+<script>
+(function(){
+  const toggle = document.querySelector('.nav-toggle');
+  const overlay = document.querySelector('.nav-overlay');
+  const nav = document.querySelector('nav');
+  if(!toggle || !nav) return;
+  const close = () => document.body.classList.remove('nav-open');
+  toggle.addEventListener('click', () => document.body.classList.toggle('nav-open'));
+  if(overlay) overlay.addEventListener('click', close);
+  nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+})();
+</script>
+</body>
+</html>
+
+
+
+
+

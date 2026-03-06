@@ -1,0 +1,466 @@
+/* Reset & Base Styles */
+@import url('https://fonts.cdnfonts.com/css/bunny-snaps');
+
+:root {
+    --bg: #fffdf0;
+    --surface: #fffef8;
+    --surface-2: #eefbff;
+    --text: #000000;
+    --muted: #1f1f1f;
+    --primary: #ffe168;
+    --secondary: #7fe9ff;
+    --accent: #ffa9ce;
+    --accent-2: #ff8ebf;
+    --accent-3: #1dcfd1;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --shadow-1: 0 8px 20px rgba(17, 24, 39, 0.08);
+    --shadow-2: 0 14px 32px rgba(17, 24, 39, 0.12);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    color: var(--text);
+    background:
+        radial-gradient(560px 560px at 22% 10%, rgba(247, 209, 87, 0.92) 0%, rgba(247, 209, 87, 0.92) 48%, rgba(247, 209, 87, 0) 49%),
+        radial-gradient(470px 470px at 30% 22%, rgba(248, 216, 120, 0.7) 0%, rgba(248, 216, 120, 0.7) 48%, rgba(248, 216, 120, 0) 49%),
+        radial-gradient(600px 600px at 13% 75%, rgba(151, 218, 230, 0.5) 0%, rgba(151, 218, 230, 0.5) 50%, rgba(151, 218, 230, 0) 51%),
+        radial-gradient(600px 600px at 88% 83%, rgba(248, 215, 96, 0.72) 0%, rgba(248, 215, 96, 0.72) 48%, rgba(248, 215, 96, 0) 49%),
+        radial-gradient(650px 650px at 78% 18%, rgba(186, 224, 235, 0.42) 0%, rgba(186, 224, 235, 0.42) 50%, rgba(186, 224, 235, 0) 51%),
+        linear-gradient(125deg, #f4f6f8 0%, #f5edf5 52%, #eef4f8 100%) !important;
+    background-attachment: fixed;
+    animation: pageFadeIn 500ms ease-out both;
+    min-height: 100vh;
+    padding-bottom: 84px;
+}
+
+body.with-nav {
+    padding-left: 0;
+}
+
+body.login-page {
+    min-height: 100vh;
+    background:
+        linear-gradient(180deg, rgba(255, 250, 230, 0.46), rgba(238, 249, 255, 0.46)),
+        url('../assets/img/image (1).jpg') center/cover no-repeat fixed !important;
+}
+
+body.login-page .login-wrap {
+    backdrop-filter: blur(1px);
+}
+
+a {
+    border-radius: var(--radius-sm);
+}
+
+button,
+input,
+textarea,
+select {
+    border-radius: var(--radius-sm);
+}
+
+/* Header Styles */
+header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 60%, var(--accent-3) 100%);
+    color: var(--text);
+    padding: 2.2rem 0;
+    text-align: center;
+    box-shadow: var(--shadow-1);
+    border-bottom-left-radius: var(--radius-lg);
+    border-bottom-right-radius: var(--radius-lg);
+    animation: slideDown 600ms ease-out both;
+    position: relative;
+}
+
+header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+    font-family: 'Bunny Snaps', 'Comic Sans MS', cursive;
+    color: var(--text);
+}
+
+.site-logo {
+    position: absolute;
+    top: 50%;
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    transform: translateY(-50%);
+}
+
+.site-logo-left {
+    left: clamp(84px, 7vw, 140px);
+}
+
+.site-logo-right {
+    right: clamp(84px, 7vw, 140px);
+}
+
+header h1 {
+    padding: 0 170px;
+}
+
+header p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+}
+
+/* Navigation */
+nav {
+    background: linear-gradient(180deg, var(--secondary), var(--primary));
+    padding: 1.5rem 1rem;
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    width: 260px;
+    z-index: 100;
+    box-shadow: var(--shadow-1);
+    border-top-right-radius: var(--radius-md);
+    border-bottom-right-radius: var(--radius-md);
+    animation: fadeIn 500ms ease-out both;
+    transform: translateX(-110%);
+    transition: transform 0.3s ease;
+}
+
+nav ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    margin: 0;
+    padding: 0;
+}
+
+nav a {
+    color: var(--text) !important;
+    text-decoration: none;
+    padding: 0.6rem 1rem;
+    border-radius: 999px;
+    transition: transform 0.2s ease, background 0.3s ease;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.45) !important;
+    backdrop-filter: blur(6px);
+    display: block;
+    width: 100%;
+}
+
+nav a:hover {
+    background: rgba(255, 255, 255, 0.72) !important;
+    transform: translateY(-1px);
+}
+
+body.nav-open nav {
+    transform: translateX(0);
+}
+
+.nav-toggle {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 120;
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: var(--text);
+    box-shadow: var(--shadow-1);
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.nav-toggle span {
+    display: block;
+    width: 22px;
+    height: 2px;
+    margin: 5px auto;
+    background: var(--text);
+    border-radius: 2px;
+}
+
+body.nav-open .nav-toggle {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.9);
+}
+
+.nav-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.16);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 90;
+}
+
+body.nav-open .nav-overlay {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Main Container */
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem 3rem;
+}
+
+.container.centered {
+    min-height: calc(100vh - 220px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.content-header.home-hero {
+    max-width: 520px;
+}
+
+/* Card Styles */
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.card {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    box-shadow: var(--shadow-1);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    text-align: center;
+    border: 1px solid rgba(29, 207, 209, 0.2);
+    animation: riseIn 600ms ease-out both;
+}
+
+.card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-2);
+}
+
+.card h3 {
+    color: var(--text);
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+}
+
+.card p {
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+}
+
+.card a {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--secondary), var(--primary));
+    color: var(--text);
+    padding: 0.75rem 1.5rem;
+    text-decoration: none;
+    border-radius: 999px;
+    transition: transform 0.2s ease, filter 0.3s ease;
+}
+
+.card a:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+}
+
+/* Content Page Styles */
+.content-header {
+    background: var(--surface);
+    padding: 3rem;
+    border-radius: var(--radius-lg);
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow-1);
+    text-align: center;
+    border: 1px solid rgba(38, 70, 83, 0.08);
+    animation: fadeUp 600ms ease-out both;
+}
+
+.content-header h1 {
+    color: var(--text);
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.content-header .subtitle {
+    color: var(--muted);
+    font-size: 1.2rem;
+}
+
+.section {
+    background: var(--surface);
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-1);
+    border: 1px solid rgba(244, 162, 97, 0.12);
+    animation: fadeUp 650ms ease-out both;
+}
+
+.section h2 {
+    color: var(--text);
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.section p {
+    text-align: justify;
+    margin-bottom: 1rem;
+}
+
+/* Timeline Style */
+.timeline-section {
+    position: relative;
+    padding-left: 2rem;
+}
+
+.timeline-section::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 4px;
+    background: linear-gradient(180deg, var(--secondary), var(--accent));
+    border-radius: 999px;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 2rem;
+    padding-left: 1.5rem;
+}
+
+.timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -2.4rem;
+    top: 0.3rem;
+    width: 12px;
+    height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    border: 3px solid var(--surface);
+    box-shadow: 0 0 0 3px rgba(244, 162, 97, 0.2);
+}
+
+.timeline-item h3 {
+    color: var(--text);
+    margin-bottom: 0.5rem;
+}
+
+/* Back Button */
+.back-btn {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent-2), var(--primary));
+    color: var(--text);
+    padding: 0.75rem 1.5rem;
+    text-decoration: none;
+    border-radius: 999px;
+    margin-bottom: 1.5rem;
+    transition: transform 0.2s ease, filter 0.3s ease;
+}
+
+.back-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+}
+
+/* Footer */
+footer {
+    background: linear-gradient(135deg, var(--secondary), var(--primary));
+    color: var(--text);
+    text-align: center;
+    padding: 1rem 0;
+    margin-top: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    animation: fadeIn 700ms ease-out both;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    z-index: 80;
+}
+
+footer p {
+    margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    header h1 {
+        font-size: 1.8rem;
+    }
+
+    .site-logo {
+        width: 52px;
+        height: 52px;
+    }
+
+    .site-logo-left {
+        left: 72px;
+    }
+
+    .site-logo-right {
+        right: 72px;
+    }
+
+    header h1 {
+        padding: 0 120px;
+    }
+
+    .content-header h1 {
+        font-size: 1.8rem;
+    }
+
+    nav ul {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .card-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@keyframes pageFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes riseIn {
+    from { opacity: 0; transform: translateY(14px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-12px); }
+    to { opacity: 1; transform: translateY(0); }
+}

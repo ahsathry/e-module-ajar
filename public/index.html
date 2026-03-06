@@ -1,0 +1,66 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sejarah Khulafaur Rasyidin</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/auth.js"></script>
+</head>
+<body class="with-nav">
+    <button class="nav-toggle" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+    <header>
+        <img class="site-logo site-logo-left" src="assets/img/logo_mauwhbu1759456318.png" alt="Logo MAUWHBU">
+        <img class="site-logo site-logo-right" src="assets/img/logo_unwaha.png" alt="Logo UNWAHA">
+        <h1> Sejarah Kebudayaan Islam</h1>
+    </header>
+
+    <nav>
+        <ul>
+            <li><a href="index.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Home</a></li>
+            <li><a href="materi.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Materi Guru</a></li>
+            <li><a href="materi-siswa.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Materi Siswa</a></li>
+            <li><a href="quiz/Quiz.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Quiz</a></li>
+            <li><a href="quiz/QuizUser.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Student Quiz</a></li>
+<li><a href="library.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Library</a></li>
+        </ul>
+    </nav>
+    <div class="nav-overlay" aria-hidden="true"></div>
+    <div class="container centered">
+        <div style="width:100%;max-width:760px;">
+            <div class="content-header home-hero" style="max-width:none;">
+                <h1>Selamat Datang</h1>
+                <p class="subtitle">semoga belajarnya lancar</p>
+            </div>
+            <section class="section">
+                <h2>Tentang Website</h2>
+                <p>
+                    Website ini dibuat dan dipublish untuk menyelesaikan Tugas Akhir saya sebagai mahasiswa Universitas KH. Abd. Wahab Hasbullah. Namun bukan berarti website ini digunakan hanya untuk "melunasi" tugas saya saja, tetapi sebagai acuan untuk guru-guru dan para siswa di MAUWH untuk belajar dengan cara yang lebih inovatif. Saya berharap dengan adanya website ini semoga kedepannya MAUWH dapat mengembangkan pembelajarannya yang berbasis digital agar bisa lebih maju lagi. Hormat saya Ahsan Syarif Ath Thory, alumni MAUWH ak. 2023.
+                </p>
+            </section>
+        </div>
+    </div>
+
+    <footer>
+        <p> 2024 Sejarah Khulafaur Rasyidin - Dibuat untuk Tujuan Edukasi</p>
+    </footer>
+<script>
+(function(){
+  const toggle = document.querySelector('.nav-toggle');
+  const overlay = document.querySelector('.nav-overlay');
+  const nav = document.querySelector('nav');
+  if(!toggle || !nav) return;
+  const close = () => document.body.classList.remove('nav-open');
+  toggle.addEventListener('click', () => document.body.classList.toggle('nav-open'));
+  if(overlay) overlay.addEventListener('click', close);
+  nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+})();
+</script>
+</body>
+</html>
+
+
+
+
+
+

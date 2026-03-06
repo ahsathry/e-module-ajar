@@ -1,0 +1,495 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Materi Guru</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/auth.js"></script>
+  <style>
+    .panel{background:#fff;border-radius:10px;padding:1rem;margin-bottom:1rem}
+    .panel input,.panel textarea{width:100%;padding:.6rem;border:1px solid #cfd8cf;border-radius:6px;margin:.35rem 0 .7rem}
+    .row{display:flex;gap:.6rem;flex-wrap:wrap}
+    .row button,.row a{border:none;border-radius:6px;padding:.55rem .8rem;color:#fff;background:#218838;cursor:pointer;text-decoration:none}
+    .secondary{background:#6c757d}.danger{background:#dc3545}
+    .card{background:#fff;border-radius:10px;padding:1rem}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+    .hint{font-size:.9rem;color:#546}
+    .builder-row{background:#f5faf5;border:1px solid #d8ead8;border-radius:8px;padding:.8rem;margin-bottom:.6rem}
+    .builder-row h4{color:#155724;margin-bottom:.4rem}
+    .preview{background:#f8faf8;border:1px dashed #b7d7b7;border-radius:8px;padding:.8rem}
+    .preview ol,.preview ul{padding-left:1.2rem}
+  </style>
+</head>
+<body class="with-nav">
+    <button class="nav-toggle" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+<header>
+  <h1>Sejarah Kebudayaan Islam</h1>
+  <p>Materi Guru</p>
+</header>
+<nav>
+  <ul>
+    <li><a href="index.html" style="background:#218838;color:#fff;border-radius:6px;padding:.7rem 1rem;">Home</a></li>
+    <li><a href="materi.html" style="background:#218838;color:#fff;border-radius:6px;padding:.7rem 1rem;">Materi Guru</a></li>
+    <li><a href="materi-siswa.html" style="background:#218838;color:#fff;border-radius:6px;padding:.7rem 1rem;">Materi Siswa</a></li>
+    <li><a href="quiz/Quiz.html" style="background:#218838;color:#fff;border-radius:6px;padding:.7rem 1rem;">Quiz</a></li>
+    <li><a href="quiz/QuizUser.html" style="background:#218838;color:#fff;border-radius:6px;padding:.7rem 1rem;">Student Quiz</a></li>
+<li><a href="library.html" style="background:#218838;color:#fff;border-radius:6px;padding:0.7rem 1rem;">Library</a></li>
+  </ul>
+</nav>
+    <div class="nav-overlay" aria-hidden="true"></div>
+
+<div class="container">
+  <div class="content-header">
+    <h1>Builder Materi Guru</h1>
+    <p class="subtitle">Guru tinggal isi form terstruktur, lalu sistem otomatis simpan dan generate halaman.</p>
+  </div>
+
+  <section class="panel">
+    <h3>Penyimpanan</h3>
+    <p class="hint">Mode lokal aktif. Data materi disimpan di browser perangkat ini.</p>
+  </section>
+
+  <section class="panel">
+    <h3>Identitas Materi</h3>
+    <form id="materi-form">
+      <input id="materi-id" type="hidden">
+      <label>Nama Materi</label>
+      <input id="materi-nama" required placeholder="Contoh: Kepemimpinan Umar bin Khattab">
+
+      <label>Deskripsi Ringkas</label>
+      <textarea id="materi-deskripsi" required placeholder="Ringkasan yang tampil di kartu materi siswa"></textarea>
+
+      <label>Pendahuluan Materi</label>
+      <textarea id="materi-pendahuluan" placeholder="Tujuan pembelajaran, konteks, dan pengantar topik"></textarea>
+
+      <h4 style="color:#1a472a;margin:.6rem 0;">Pengaturan Template Tampilan</h4>
+      <label>Judul Section Timeline</label>
+      <input id="template-timeline-title" placeholder="Contoh: Timeline Sejarah">
+      <label>Judul Section Sub-Materi</label>
+      <input id="template-sub-title" placeholder="Contoh: Pokok Pembahasan">
+      <label>Teks penjelasan default tiap item timeline</label>
+      <textarea id="template-timeline-note" placeholder="Contoh: Guru menjelaskan konteks kejadian dan dampaknya."></textarea>
+
+      <div class="row">
+        <button type="submit" id="btn-save">Simpan Materi</button>
+        <button type="button" class="secondary" id="btn-reset">Reset Form</button>
+      </div>
+      <p id="status" class="hint"></p>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h3>Builder Timeline Sejarah</h3>
+    <p class="hint">Isi peristiwa per pertemuan agar alur sejarah mudah dipahami siswa.</p>
+    <div id="timeline-builder"></div>
+    <div class="row">
+      <button type="button" id="add-timeline">+ Tambah Item Timeline</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3>Builder Sub-Materi</h3>
+    <p class="hint">Isi poin penting materi agar guru mudah menjelaskan langkah demi langkah.</p>
+    <div id="sub-builder"></div>
+    <div class="row">
+      <button type="button" id="add-sub">+ Tambah Sub-Materi</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3>Preview Materi</h3>
+    <div id="preview" class="preview"></div>
+  </section>
+
+  <section class="panel">
+    <h3>Kelola Materi</h3>
+    <div id="manage-list"></div>
+  </section>
+
+  <div class="card-grid" id="cards"></div>
+</div>
+
+<footer>
+  <p>&copy; 2024 Sejarah Khulafaur Rasyidin</p>
+</footer>
+
+<script>
+const STORAGE_KEY = "materiProfilesV3";
+const LEGACY_KEY = "materiProfilesV2";
+const LEGACY_OLD = "materiProfiles";
+
+const byId = (id) => document.getElementById(id);
+const esc = (v) => String(v || "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
+
+function slugify(v){return (v||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"") || ("materi-"+Date.now())}
+function newId(){return "materi-"+Date.now()+"-"+Math.random().toString(16).slice(2)}
+function isCorruptText(v){
+  const s = String(v || "");
+  return /async function ensureToken|googleapis\.com\/upload\/drive|multipart\/related; boundary/.test(s);
+}
+function cleanSingleLine(v, fallback){
+  const s = String(v || "").replace(/\s+/g, " ").trim();
+  if(!s || isCorruptText(s)) return fallback;
+  return s;
+}
+function cleanMultiLine(v, fallback){
+  const s = String(v || "").trim();
+  if(!s || isCorruptText(s)) return fallback;
+  return s;
+}
+function cleanTimelineList(list){
+  if(!Array.isArray(list)) return [];
+  return list
+    .map((x)=>cleanSingleLine(x, ""))
+    .filter(Boolean);
+}
+function cleanSubList(list){
+  if(!Array.isArray(list)) return [];
+  return list
+    .map((x)=>({
+      judul: cleanSingleLine(x && x.judul, ""),
+      isi: cleanMultiLine(x && x.isi, "")
+    }))
+    .filter((x)=>x.judul || x.isi);
+}
+
+function normalize(item, i){
+  const id = item.id || ("legacy-"+i);
+  const cleanedTimeline = cleanTimelineList(item.timeline);
+  const cleanedSub = cleanSubList(item.subMateri);
+  const legacyIsi = cleanMultiLine(item.isi, "");
+  return {
+    id,
+    nama: cleanSingleLine(item.nama, "Tanpa Judul"),
+    deskripsi: cleanSingleLine(item.deskripsi, ""),
+    pendahuluan: cleanMultiLine(item.pendahuluan, ""),
+    timeline: cleanedTimeline.length ? cleanedTimeline : ["Pertemuan 1: Pengantar"],
+    subMateri: cleanedSub.length ? cleanedSub : [{judul:"Materi Utama", isi:legacyIsi || cleanSingleLine(item.deskripsi, "")}],
+    templateConfig: {
+      timelineTitle: (item.templateConfig && item.templateConfig.timelineTitle) || "Timeline Pembelajaran",
+      subTitle: (item.templateConfig && item.templateConfig.subTitle) || "Sub-Materi",
+      timelineNote: (item.templateConfig && item.templateConfig.timelineNote) || "Guru menjelaskan konteks kejadian dan dampaknya."
+    },
+    driveFileId: item.driveFileId || "",
+    driveWebLink: item.driveWebLink || (/^https?:\/\//.test(item.link || "") ? item.link : ""),
+    slug: item.slug || slugify(item.nama || id),
+    updatedAt: item.updatedAt || Date.now()
+  };
+}
+
+function loadMateri(){
+  for(const key of [STORAGE_KEY, LEGACY_KEY, LEGACY_OLD]){
+    try{
+      const data = JSON.parse(localStorage.getItem(key) || "[]");
+      if(Array.isArray(data) && data.length) return data.map(normalize);
+    }catch(_){}
+  }
+  return [];
+}
+
+function saveMateri(items){
+  const n = (items || []).map(normalize);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(n));
+  localStorage.setItem(LEGACY_KEY, JSON.stringify(n));
+  localStorage.setItem(LEGACY_OLD, JSON.stringify(n));
+}
+
+function timelineRow(value){
+  const wrapper = document.createElement("div");
+  wrapper.className = "builder-row timeline-item-row";
+  wrapper.innerHTML = "<h4>Item Timeline</h4>" +
+    "<label>Judul Peristiwa</label><input class='t-title' placeholder='Contoh: Pertemuan 1: Latar Belakang' value='"+esc(value||"")+"'>" +
+    "<div class='row'><button type='button' class='danger remove-row'>Hapus</button></div>";
+  wrapper.querySelector(".remove-row").onclick = () => { wrapper.remove(); renderPreview(); };
+  wrapper.querySelector(".t-title").oninput = renderPreview;
+  return wrapper;
+}
+
+function subRow(item){
+  const wrapper = document.createElement("div");
+  wrapper.className = "builder-row sub-item-row";
+  wrapper.innerHTML = "<h4>Sub-Materi</h4>" +
+    "<label>Judul Sub-Materi</label><input class='s-title' placeholder='Contoh: Kebijakan Utama' value='"+esc((item && item.judul) || "")+"'>" +
+    "<label>Penjelasan</label><textarea class='s-content' placeholder='Isi penjelasan sub-materi'>"+esc((item && item.isi) || "")+"</textarea>" +
+    "<div class='row'><button type='button' class='danger remove-row'>Hapus</button></div>";
+  wrapper.querySelector(".remove-row").onclick = () => { wrapper.remove(); renderPreview(); };
+  wrapper.querySelector(".s-title").oninput = renderPreview;
+  wrapper.querySelector(".s-content").oninput = renderPreview;
+  return wrapper;
+}
+
+function collectTimeline(){
+  return Array.from(document.querySelectorAll(".timeline-item-row .t-title"))
+    .map((el) => el.value.trim())
+    .filter(Boolean);
+}
+
+function collectSub(){
+  return Array.from(document.querySelectorAll(".sub-item-row")).map((row) => ({
+    judul: row.querySelector(".s-title").value.trim(),
+    isi: row.querySelector(".s-content").value.trim()
+  })).filter((x) => x.judul || x.isi);
+}
+
+function setForm(item){
+  byId("materi-id").value = item.id || "";
+  byId("materi-nama").value = item.nama || "";
+  byId("materi-deskripsi").value = item.deskripsi || "";
+  byId("materi-pendahuluan").value = item.pendahuluan || "";
+  byId("template-timeline-title").value = (item.templateConfig && item.templateConfig.timelineTitle) || "Timeline Pembelajaran";
+  byId("template-sub-title").value = (item.templateConfig && item.templateConfig.subTitle) || "Sub-Materi";
+  byId("template-timeline-note").value = (item.templateConfig && item.templateConfig.timelineNote) || "Guru menjelaskan konteks kejadian dan dampaknya.";
+
+  const t = byId("timeline-builder");
+  const s = byId("sub-builder");
+  t.innerHTML = "";
+  s.innerHTML = "";
+  (item.timeline || []).forEach((x) => t.appendChild(timelineRow(x)));
+  (item.subMateri || []).forEach((x) => s.appendChild(subRow(x)));
+  if (!t.children.length) t.appendChild(timelineRow(""));
+  if (!s.children.length) s.appendChild(subRow({}));
+
+  byId("btn-save").textContent = item.id ? "Update Materi" : "Simpan Materi";
+  renderPreview();
+}
+
+function resetForm(){
+  setForm({
+    id:"",
+    nama:"",
+    deskripsi:"",
+    pendahuluan:"",
+    timeline:[],
+    subMateri:[],
+    templateConfig:{timelineTitle:"Timeline Pembelajaran",subTitle:"Sub-Materi",timelineNote:"Guru menjelaskan konteks kejadian dan dampaknya."}
+  });
+  setStatus("");
+}
+
+function setStatus(msg){byId("status").textContent = msg}
+
+function renderPreview(){
+  const nama = byId("materi-nama").value.trim() || "Judul Materi";
+  const deskripsi = byId("materi-deskripsi").value.trim() || "Deskripsi materi...";
+  const pend = byId("materi-pendahuluan").value.trim() || "Pendahuluan materi...";
+  const tTitle = byId("template-timeline-title").value.trim() || "Timeline Pembelajaran";
+  const sTitle = byId("template-sub-title").value.trim() || "Sub-Materi";
+  const tNote = byId("template-timeline-note").value.trim() || "Guru menjelaskan konteks kejadian dan dampaknya.";
+  const tl = collectTimeline();
+  const sb = collectSub();
+
+  byId("preview").innerHTML =
+    "<h3>"+esc(nama)+"</h3><p>"+esc(deskripsi)+"</p>" +
+    "<h4>Pendahuluan</h4><p>"+esc(pend).replaceAll("\n","<br>")+"</p>" +
+    "<h4>"+esc(tTitle)+"</h4><ol>"+(tl.map((x)=>"<li>"+esc(x)+"<br><small>"+esc(tNote)+"</small></li>").join("") || "<li>Belum ada item timeline.</li>")+"</ol>" +
+    "<h4>"+esc(sTitle)+"</h4><ul>"+(sb.map((x)=>"<li><b>"+esc(x.judul||"Sub-Materi")+"</b><br>"+esc(x.isi).replaceAll("\n","<br>")+"</li>").join("") || "<li>Belum ada sub-materi.</li>")+"</ul>";
+}
+
+function buildTemplateHtml(item){
+  const c = item.templateConfig || {};
+  const tTitle = c.timelineTitle || "Timeline Pembelajaran";
+  const sTitle = c.subTitle || "Sub-Materi";
+  const tNote = c.timelineNote || "Guru menjelaskan konteks kejadian dan dampaknya.";
+  const timelineItems = (item.timeline||[]).map((x)=>"<div class='timeline-item'><h3>"+esc(x)+"</h3><p>"+esc(tNote)+"</p></div>").join("") || "<div class='timeline-item'><h3>Belum ada timeline</h3></div>";
+  const subItems = (item.subMateri||[]).map((x)=>"<div class='timeline-item'><h3>"+esc(x.judul||"Sub-Materi")+"</h3><p>"+esc(x.isi||"").replaceAll("\n","<br>")+"</p></div>").join("") || "<div class='timeline-item'><h3>Belum ada sub-materi</h3></div>";
+  return `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${esc(item.nama)} - Khulafaur Rasyidin</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:Segoe UI,Tahoma,Geneva,Verdana,sans-serif;line-height:1.6;color:#333;background:#f5f5f5;min-height:100vh;padding-bottom:84px}
+    header{background:linear-gradient(135deg,#1a472a,#2d5a3f);color:#fff;padding:2rem 0;text-align:center;box-shadow:0 4px 6px rgba(0,0,0,.1)}
+    .container{max-width:1200px;margin:0 auto;padding:2rem 1rem}
+    .content-header{background:#fff;padding:2.4rem;border-radius:10px;margin-bottom:2rem;box-shadow:0 4px 6px rgba(0,0,0,.1);text-align:center}
+    .section{background:#fff;padding:2rem;margin-bottom:1.5rem;border-radius:10px;box-shadow:0 2px 4px rgba(0,0,0,.1)}
+    .section h2{color:#1a472a;border-bottom:3px solid #1a472a;padding-bottom:.5rem;margin-bottom:1rem}
+    .timeline-section{position:relative;padding-left:2rem}
+    .timeline-section:before{content:'';position:absolute;left:0;top:0;height:100%;width:4px;background:#1a472a;border-radius:2px}
+    .timeline-item{position:relative;margin-bottom:1.5rem;padding-left:1.5rem}
+    .timeline-item:before{content:'';position:absolute;left:-2.4rem;top:.3rem;width:12px;height:12px;background:#1a472a;border-radius:50%;border:3px solid #f5f5f5}
+    footer{background:#1a472a;color:#fff;text-align:center;padding:1rem 0;margin-top:0;position:fixed;left:0;right:0;bottom:0;width:100%;z-index:80}
+  </style>
+</head>
+<body class="with-nav">
+    <button class="nav-toggle" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+  <header>
+    <h1>Sejarah Kebudayaan Islam</h1>
+    <p>${esc(item.deskripsi)}</p>
+  </header>
+  <div class="container">
+    <div class="content-header">
+      <h1>${esc(item.nama)}</h1>
+      <p>${esc(item.deskripsi)}</p>
+    </div>
+    <div class="section">
+      <h2>Pendahuluan Materi</h2>
+      <p>${esc(item.pendahuluan || "Belum ada pendahuluan.").replaceAll("\n","<br>")}</p>
+    </div>
+    <div class="section">
+      <h2>${esc(tTitle)}</h2>
+      <div class="timeline-section">${timelineItems}</div>
+    </div>
+    <div class="section">
+      <h2>${esc(sTitle)}</h2>
+      <div class="timeline-section">${subItems}</div>
+    </div>
+  </div>
+  <footer>
+    <p>&copy; 2024 Sejarah Khulafaur Rasyidin - Dibuat untuk Tujuan Edukasi</p>
+  </footer>
+<script>
+(function(){
+  const toggle = document.querySelector('.nav-toggle');
+  const overlay = document.querySelector('.nav-overlay');
+  const nav = document.querySelector('nav');
+  if(!toggle || !nav) return;
+  const close = () => document.body.classList.remove('nav-open');
+  toggle.addEventListener('click', () => document.body.classList.toggle('nav-open'));
+  if(overlay) overlay.addEventListener('click', close);
+  nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+})();
+<\/script>
+</body>
+</html>`;
+}
+
+function upsert(item){
+  const all = loadMateri();
+  const i = all.findIndex((x)=>x.id===item.id);
+  if(i>=0) all[i]=item; else all.push(item);
+  saveMateri(all);
+}
+
+function removeItem(id){
+  saveMateri(loadMateri().filter((x)=>x.id!==id));
+}
+
+function renderCards(){
+  const cards = byId("cards");
+  const list = loadMateri();
+  cards.innerHTML = "";
+  list.forEach((m)=>{
+    const local = "materi-render.html?id="+encodeURIComponent(m.id);
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = "<h3>"+esc(m.nama)+"</h3><p>"+esc(m.deskripsi)+"</p><p class='hint'><b>Status:</b> Tersimpan lokal</p><div class='row'><a href='"+local+"' target='_blank'>Buka Materi</a><button type='button' data-edit='"+m.id+"'>Edit</button></div>";
+    cards.appendChild(card);
+  });
+
+  cards.querySelectorAll("[data-edit]").forEach((btn)=>btn.onclick=()=>{const m=loadMateri().find((x)=>x.id===btn.dataset.edit); if(m){setForm(m); window.scrollTo({top:0, behavior:"smooth"});}});
+}
+
+function renderManage(){
+  const box = byId("manage-list");
+  const list = loadMateri();
+  box.innerHTML = "";
+  if(!list.length){box.innerHTML="<p class='hint'>Belum ada materi.</p>"; return;}
+  list.forEach((m)=>{
+    const row = document.createElement("div");
+    row.className = "builder-row";
+    row.innerHTML = "<b>"+esc(m.nama)+"</b><p class='hint'>"+esc(m.deskripsi)+"</p><div class='row'><button type='button' data-edit='"+m.id+"'>Edit</button><button type='button' class='danger' data-del='"+m.id+"'>Hapus</button></div>";
+    box.appendChild(row);
+  });
+  box.querySelectorAll("[data-edit]").forEach((btn)=>btn.onclick=()=>{const m=loadMateri().find((x)=>x.id===btn.dataset.edit); if(m) setForm(m);});
+  box.querySelectorAll("[data-del]").forEach((btn)=>btn.onclick=()=>{const m=loadMateri().find((x)=>x.id===btn.dataset.del); if(!m) return; if(confirm("Hapus materi "+m.nama+"?")){removeItem(m.id); renderAll(); if(byId("materi-id").value===m.id) resetForm();}});
+}
+
+async function handleSubmit(e){
+  e.preventDefault();
+  const data = {
+    id: byId("materi-id").value.trim(),
+    nama: byId("materi-nama").value.trim(),
+    deskripsi: byId("materi-deskripsi").value.trim(),
+    pendahuluan: byId("materi-pendahuluan").value.trim(),
+    timeline: collectTimeline(),
+    subMateri: collectSub(),
+    templateConfig: {
+      timelineTitle: byId("template-timeline-title").value.trim() || "Timeline Pembelajaran",
+      subTitle: byId("template-sub-title").value.trim() || "Sub-Materi",
+      timelineNote: byId("template-timeline-note").value.trim() || "Guru menjelaskan konteks kejadian dan dampaknya."
+    }
+  };
+  if(!data.nama || !data.deskripsi){setStatus("Nama materi dan deskripsi wajib diisi."); return;}
+  const current = loadMateri().find((x)=>x.id===data.id);
+  const item = {
+    id: data.id || newId(),
+    nama: data.nama,
+    deskripsi: data.deskripsi,
+    pendahuluan: data.pendahuluan,
+    timeline: data.timeline.length ? data.timeline : ["Pertemuan 1: Pengantar"],
+    subMateri: data.subMateri.length ? data.subMateri : [{judul:"Materi Utama", isi:""}],
+    templateConfig: data.templateConfig,
+    driveFileId: (current && current.driveFileId) || "",
+    driveWebLink: (current && current.driveWebLink) || "",
+    slug: (current && current.slug) || slugify(data.nama),
+    updatedAt: Date.now()
+  };
+
+  upsert(item);
+  renderAll();
+  resetForm();
+  setStatus("Materi berhasil disimpan di penyimpanan lokal.");
+}
+
+function renderAll(){
+  renderCards();
+  renderManage();
+  renderPreview();
+}
+
+document.addEventListener("DOMContentLoaded", ()=>{
+  // Migrate/clean legacy data once so corrupted text does not reappear.
+  const existing = loadMateri();
+  if(existing.length) saveMateri(existing);
+
+  byId("add-timeline").onclick = ()=>{byId("timeline-builder").appendChild(timelineRow("")); renderPreview();};
+  byId("add-sub").onclick = ()=>{byId("sub-builder").appendChild(subRow({})); renderPreview();};
+  byId("btn-reset").onclick = resetForm;
+  byId("materi-form").addEventListener("submit", handleSubmit);
+
+  ["materi-nama","materi-deskripsi","materi-pendahuluan","template-timeline-title","template-sub-title","template-timeline-note"]
+    .forEach((id)=>byId(id).addEventListener("input", renderPreview));
+
+  if(!existing.length){
+    saveMateri([{
+      id:"default-abu",
+      nama:"Abu Bakar Ash-Shiddiq",
+      deskripsi:"Khalifah pertama umat Islam.",
+      pendahuluan:"Pengantar kepemimpinan Abu Bakar.",
+      timeline:["Pertemuan 1: Latar belakang","Pertemuan 2: Kebijakan utama","Pertemuan 3: Refleksi kepemimpinan"],
+      subMateri:[{judul:"Biografi", isi:"Abu Bakar adalah sahabat terdekat Rasulullah SAW."}],
+      templateConfig:{timelineTitle:"Timeline Pembelajaran",subTitle:"Sub-Materi",timelineNote:"Guru menjelaskan konteks kejadian dan dampaknya."},
+      driveFileId:"",
+      driveWebLink:"",
+      slug:"abu-bakar-ash-shiddiq",
+      updatedAt:Date.now()
+    }]);
+  }
+
+  resetForm();
+  renderAll();
+});
+</script>
+<script>
+(function(){
+  const toggle = document.querySelector('.nav-toggle');
+  const overlay = document.querySelector('.nav-overlay');
+  const nav = document.querySelector('nav');
+  if(!toggle || !nav) return;
+  const close = () => document.body.classList.remove('nav-open');
+  toggle.addEventListener('click', () => document.body.classList.toggle('nav-open'));
+  if(overlay) overlay.addEventListener('click', close);
+  nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+})();
+</script>
+</body>
+</html>
+
+
+
+
+
